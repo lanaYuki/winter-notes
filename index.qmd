@@ -10,7 +10,7 @@ creator: "@bohanlyu"
 
 填写下面二维码填写建议，也可以直接发邮件至lyubh22@gmail.com：
 
-<img src="https://cdn.jsdelivr.net/gh/Imbernoulli/mdimages@main/f2bc6a91815161856adbb099166b220c.jpg" alt="f2bc6a91815161856adbb099166b220c" style="zoom:33%;" />
+<img src="/www/f2bc6a91815161856adbb099166b220c.jpg" alt="f2bc6a91815161856adbb099166b220c" style="zoom:33%;" />
 
 
 
