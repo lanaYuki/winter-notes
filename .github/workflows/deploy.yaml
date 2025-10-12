@@ -3,30 +3,31 @@ name: Deploy Quarto Website
 
 on:
   push:
-    branches: [ main ] # 監聽 main 分支的 push 事件
+    branches: [ main ]
   workflow_dispatch:
 
-# 設定 Job 的權限，這是新的安全標準
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: write      # 允許寫入 Pages
+  id-token: write   # 允許 OIDC 認證
 
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
+    
+    # --- START: 在這裡加上 environment 設定 ---
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # --- END: 在這裡加上 environment 設定 ---
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # 使用官方 Action 來設定 Quarto，非常方便
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
-        # 你可以指定 Quarto 版本，不寫就是用最新的
-        # with:
-        #   version: 1.4.550
 
-      # 如果有 Python 相關的計算，才需要這一步
       - name: Install Python and dependencies
         uses: actions/setup-python@v5
         with:
@@ -36,7 +37,6 @@ jobs:
       - name: Render Quarto Website
         run: quarto render
 
-      # 使用官方推薦的部署方式
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
