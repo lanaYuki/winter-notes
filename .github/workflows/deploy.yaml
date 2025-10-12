@@ -1,26 +1,47 @@
-name: Deploy to GitHub Pages
+# .github/workflows/deploy.yaml
+name: Deploy Quarto Website
+
 on:
   push:
-    branches: [master]
+    branches: [ main ] # 監聽 main 分支的 push 事件
   workflow_dispatch:
+
+# 設定 Job 的權限，這是新的安全標準
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
-  deploy:
+  build-deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - name: Install quarto
-        run: |
-          wget -q $(curl https://latest.fast.ai/pre/quarto-dev/quarto-cli/linux-amd64.deb)
-          python3 -m pip install jupyter seaborn pandas matplotlib plotly bokeh bokeh_sampledata numpy scipy sympy scikit-learn
-          sudo dpkg -i quarto*.deb
-          rm quarto*.deb
-          quarto render
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # 使用官方 Action 來設定 Quarto，非常方便
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        # 你可以指定 Quarto 版本，不寫就是用最新的
+        # with:
+        #   version: 1.4.550
+
+      # 如果有 Python 相關的計算，才需要這一步
+      - name: Install Python and dependencies
+        uses: actions/setup-python@v5
         with:
-          github_token: ${{ github.token }}
-          force_orphan: true
-          publish_dir: ./_site
-          user_name: github-actions[bot]
-          user_email: 41898282+github-actions[bot]@users.noreply.github.com
-      
+          python-version: '3.10'
+      - run: pip install jupyter seaborn pandas matplotlib plotly bokeh numpy scipy sympy scikit-learn
+
+      - name: Render Quarto Website
+        run: quarto render
+
+      # 使用官方推薦的部署方式
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
